@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets">
+
+<h:head>
+    <title>Employee Search</title>
+    <h:outputStylesheet library="css" name="style.css" />
+</h:head>
+
+<h:body>
+    <div class="page-container">
+        <div class="page-title">Employee Search</div>
+
+        <h:form id="searchForm">
+
+            <!-- ============ Error banner (API failure / invalid JSON / empty data) ============ -->
+            <h:panelGroup layout="block" styleClass="error-banner" rendered="#{employeeBean.hasError}">
+                <h:outputText value="#{employeeBean.errorMessage}" />
+            </h:panelGroup>
+
+            <h:messages globalOnly="true" layout="table" style="margin-bottom:16px;" />
+
+            <!-- ============ Search Panel ============ -->
+            <div class="search-panel">
+                <div class="search-grid">
+
+                    <!-- Employee ID : Input Text -->
+                    <div class="field-group">
+                        <h:outputLabel for="employeeId" value="Employee ID" />
+                        <h:inputText id="employeeId" value="#{employeeBean.searchEmployeeId}"
+                                     placeholder="e.g. EMP0001" />
+                    </div>
+
+                    <!-- Department : Dropdown -->
+                    <div class="field-group">
+                        <h:outputLabel for="department" value="Department" />
+                        <h:selectOneMenu id="department" value="#{employeeBean.searchDepartment}">
+                            <f:selectItem itemLabel="-- All Departments --" itemValue="" />
+                            <f:selectItems value="#{employeeBean.departmentOptions}" />
+                        </h:selectOneMenu>
+                    </div>
+
+                    <!-- Designation : Dropdown -->
+                    <div class="field-group">
+                        <h:outputLabel for="designation" value="Designation" />
+                        <h:selectOneMenu id="designation" value="#{employeeBean.searchDesignation}">
+                            <f:selectItem itemLabel="-- All Designations --" itemValue="" />
+                            <f:selectItems value="#{employeeBean.designationOptions}" />
+                        </h:selectOneMenu>
+                    </div>
+
+                    <!-- Skills : Checkbox for multiple selection -->
+                    <div class="field-group" style="grid-column: span 2;">
+                        <h:outputLabel value="Skills" />
+                        <h:selectManyCheckbox id="skills" value="#{employeeBean.searchSkills}"
+                                              layout="pageDirection" styleClass="skills-checkbox-group">
+                            <f:selectItems value="#{employeeBean.skillOptions}" />
+                        </h:selectManyCheckbox>
+                    </div>
+
+                    <!-- Status / Type : Radio Button -->
+                    <div class="field-group">
+                        <h:outputLabel value="Status / Type" />
+                        <h:selectOneRadio id="status" value="#{employeeBean.searchStatus}"
+                                          styleClass="radio-group" layout="lineDirection">
+                            <f:selectItem itemLabel="Any" itemValue="" />
+                            <f:selectItem itemLabel="Active" itemValue="Active" />
+                            <f:selectItem itemLabel="Inactive" itemValue="Inactive" />
+                        </h:selectOneRadio>
+                    </div>
+                </div>
+
+                <div class="button-row">
+                    <h:commandButton value="Search" styleClass="btn btn-search"
+                                     action="#{employeeBean.search}" />
+                    <h:commandButton value="Reset" styleClass="btn btn-reset"
+                                     action="#{employeeBean.reset}" immediate="true" />
+                </div>
+            </div>
+
+            <!-- ============ Results Panel ============ -->
+            <div class="results-panel">
+                <div class="results-header">
+                    <div class="results-count">
+                        Total Records: <h:outputText value="#{employeeBean.totalRecordCount}" />
+                        &#160;|&#160; Page <h:outputText value="#{employeeBean.currentPage}" />
+                        of <h:outputText value="#{employeeBean.totalPages}" />
+                    </div>
+
+                    <div class="pagination-controls">
+                        <h:outputLabel for="pageSelect" value="Go to page:" />
+                        <h:selectOneMenu id="pageSelect" value="#{employeeBean.currentPage}"
+                                         onchange="submit()">
+                            <f:selectItems value="#{employeeBean.pageOptions}" />
+                            <f:ajax event="change" listener="#{employeeBean.onPageChange}"
+                                    render="resultsTable resultsHeader" />
+                        </h:selectOneMenu>
+                    </div>
+                </div>
+
+                <!-- Table area: 10 rows visible at a time, remaining (up to 50/page) reachable via vertical scroll -->
+                <h:panelGroup id="resultsTable" layout="block" styleClass="table-scroll-wrapper">
+                    <h:panelGroup rendered="#{employeeBean.totalRecordCount == 0}" layout="block"
+                                  styleClass="no-results">
+                        No employee records found. Try adjusting your search criteria.
+                    </h:panelGroup>
+
+                    <h:dataTable id="employeeTable" value="#{employeeBean.currentPageRecords}" var="emp"
+                                 styleClass="employee-table"
+                                 rendered="#{employeeBean.totalRecordCount > 0}">
+
+                        <h:column>
+                            <f:facet name="header">Employee ID</f:facet>
+                            #{emp.employeeId}
+                        </h:column>
+
+                        <h:column>
+                            <f:facet name="header">Name</f:facet>
+                            #{emp.fullName}
+                        </h:column>
+
+                        <h:column>
+                            <f:facet name="header">Department</f:facet>
+                            #{emp.department}
+                        </h:column>
+
+                        <h:column>
+                            <f:facet name="header">Designation</f:facet>
+                            #{emp.designation}
+                        </h:column>
+
+                        <h:column>
+                            <f:facet name="header">Skills</f:facet>
+                            #{emp.skillsAsString}
+                        </h:column>
+
+                        <h:column>
+                            <f:facet name="header">Email</f:facet>
+                            #{emp.email}
+                        </h:column>
+
+                        <h:column>
+                            <f:facet name="header">Status</f:facet>
+                            <h:outputText value="#{emp.status}"
+                                          styleClass="#{emp.status eq 'Active' ? 'status-active' : 'status-inactive'}" />
+                        </h:column>
+
+                    </h:dataTable>
+                </h:panelGroup>
+            </div>
+
+        </h:form>
+    </div>
+</h:body>
+</html>
